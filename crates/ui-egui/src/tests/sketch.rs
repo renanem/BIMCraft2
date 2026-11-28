@@ -561,7 +561,10 @@ fn a_picked_line_of_a_roofs_sketch_shows_its_slope_in_properties_and_sets_it_in_
         key(&mut h, Key::Enter);
         assert!(h.state().status.error && h.state().status.text.contains("from 0 to 75"), "rev {rev}: {}", h.state().status.text);
         assert_eq!(slope(&h), "20", "rev {rev}");
-        press(&mut h, "Finish Edit Mode");
+        // BIMCraft's palette lists every sketch tool one under another, so Finish may lie below its fold: pressed as a screen
+        // reader does.
+        h.get_by_label("Finish Edit Mode").click_accesskit();
+        h.run();
         assert!(h.state().sketch.is_none(), "rev {rev}: {}", h.state().status.text);
         assert_eq!(field(&h, roof, "slopes"), json!([20.0, 45.0, 0.0, 45.0]), "rev {rev}");
         assert_eq!(h.state().session.history().last(), Some(&"Edit Boundary"), "rev {rev}");
@@ -575,7 +578,10 @@ fn a_picked_line_of_a_roofs_sketch_shows_its_slope_in_properties_and_sets_it_in_
         key(&mut h, Key::Backspace);
         key(&mut h, Key::Enter);
         assert_eq!(slope(&h), "", "rev {rev}");
-        press(&mut h, "Finish Edit Mode");
+        // BIMCraft's palette lists every sketch tool one under another, so Finish may lie below its fold: pressed as a screen
+        // reader does.
+        h.get_by_label("Finish Edit Mode").click_accesskit();
+        h.run();
         assert_eq!(field(&h, roof, "slopes"), json!([20.0, 0.0, 0.0, 45.0]), "rev {rev}");
         // A floor's sketch has no slope to give.
         let floor = format!("{BOX}\nfloor {{}}");
